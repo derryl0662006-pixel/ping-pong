@@ -1,43 +1,67 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
-public class Opponent_AI : MonoBehaviour
+public class OpponentAI : MonoBehaviour
 {
-    Rigidbody2D rb;
-    GameObject ball;
+    public enum Difficulty { Easy, Medium, Hard }
+
+    [Header("Difficulty Settings")]
+    [SerializeField] private Difficulty difficulty = Difficulty.Medium;
     
-    [SerializeField] float speed = 12f; 
+    private Rigidbody2D rb;
+    private GameObject ball;
+    
+    private float currentSpeed;
+    private float tolerance;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
-        // Mencari objek bola berdasarkan tag.
         ball = GameObject.FindGameObjectWithTag("ball");
+        SetDifficultySettings();
     }
 
     void FixedUpdate()
     {
-        // Jika bola tidak ditemukan, cari kembali untuk menghindari kesalahan referensi.
         if (ball == null)
         {
             ball = GameObject.FindGameObjectWithTag("ball");
             return;
         }
 
-        // AI mengikuti posisi sumbu Y bola.
-        // Gunakan toleransi untuk mencegah gerakan bergetar saat posisi sejajar.
-        if (ball.transform.position.y > transform.position.y + 0.5f)
+        // Update settings setiap saat (agar bisa ganti difficulty saat game jalan di editor)
+        SetDifficultySettings();
+
+        // AI mengikuti posisi sumbu Y bola dengan toleransi
+        if (ball.transform.position.y > transform.position.y + tolerance)
         {
-            rb.linearVelocity = new Vector2(0, speed);
+            rb.linearVelocity = new Vector2(0, currentSpeed);
         }
-        else if (ball.transform.position.y < transform.position.y - 0.5f)
+        else if (ball.transform.position.y < transform.position.y - tolerance)
         {
-            rb.linearVelocity = new Vector2(0, -speed);
+            rb.linearVelocity = new Vector2(0, -currentSpeed);
         }
         else
         {
             rb.linearVelocity = Vector2.zero;
+        }
+    }
+
+    void SetDifficultySettings()
+    {
+        switch (difficulty)
+        {
+            case Difficulty.Easy:
+                currentSpeed = 6f;    // Lebih lambat
+                tolerance = 1.0f;     // Lebih cuek
+                break;
+            case Difficulty.Medium:
+                currentSpeed = 10f;   // Sedang
+                tolerance = 0.5f;     // Normal
+                break;
+            case Difficulty.Hard:
+                currentSpeed = 15f;   // Sangat cepat
+                tolerance = 0.1f;     // Sangat akurat
+                break;
         }
     }
 }
